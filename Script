@@ -1,0 +1,165 @@
+-- CR1SPZ HUB
+
+local player = game.Players.LocalPlayer
+local UIS = game:GetService("UserInputService")
+
+-- GUI
+local gui = Instance.new("ScreenGui", game.CoreGui)
+gui.Name = "Cr1spzHub"
+
+-- OPEN BUTTON
+local open = Instance.new("ImageButton")
+open.Parent = gui
+open.Size = UDim2.new(0,60,0,60)
+open.Position = UDim2.new(0,100,0,300)
+open.Image = "rbxassetid://81074262892834"
+open.BackgroundColor3 = Color3.fromRGB(30,30,30)
+open.BackgroundTransparency = 0
+open.AutoButtonColor = true
+open.ClipsDescendants = true
+
+local corner = Instance.new("UICorner", open)
+corner.CornerRadius = UDim.new(1,0)
+
+-- DRAG BUTTON
+local dragging = false
+local dragStart
+local startPos
+
+open.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		dragging = true
+		dragStart = input.Position
+		startPos = open.Position
+	end
+end)
+
+open.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		dragging = false
+	end
+end)
+
+UIS.InputChanged:Connect(function(input)
+	if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+		local delta = input.Position - dragStart
+		open.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+	end
+end)
+
+-- MAIN FRAME
+local frame = Instance.new("Frame")
+frame.Parent = gui
+frame.Size = UDim2.new(0,220,0,160)
+frame.Position = UDim2.new(0.5,-110,0.5,-80)
+frame.BackgroundColor3 = Color3.fromRGB(25,25,25)
+frame.Visible = false
+
+local frameCorner = Instance.new("UICorner", frame)
+
+-- TITLE
+local title = Instance.new("TextLabel")
+title.Parent = frame
+title.Size = UDim2.new(1,0,0,35)
+title.BackgroundTransparency = 1
+title.Text = "Cr1spz Hub"
+title.TextColor3 = Color3.new(1,1,1)
+title.TextScaled = true
+title.Font = Enum.Font.GothamBold
+
+-- FLY BUTTON
+local fly = Instance.new("TextButton")
+fly.Parent = frame
+fly.Size = UDim2.new(0.8,0,0,35)
+fly.Position = UDim2.new(0.1,0,0.35,0)
+fly.Text = "Fly"
+fly.BackgroundColor3 = Color3.fromRGB(40,40,40)
+fly.TextColor3 = Color3.new(1,1,1)
+
+Instance.new("UICorner", fly)
+
+-- INVISIBLE BUTTON
+local invis = Instance.new("TextButton")
+invis.Parent = frame
+invis.Size = UDim2.new(0.8,0,0,35)
+invis.Position = UDim2.new(0.1,0,0.65,0)
+invis.Text = "Invisible"
+invis.BackgroundColor3 = Color3.fromRGB(40,40,40)
+invis.TextColor3 = Color3.new(1,1,1)
+
+Instance.new("UICorner", invis)
+
+-- DRAG FRAME
+local dragging2 = false
+local dragStart2
+local startPos2
+
+frame.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		dragging2 = true
+		dragStart2 = input.Position
+		startPos2 = frame.Position
+	end
+end)
+
+frame.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		dragging2 = false
+	end
+end)
+
+UIS.InputChanged:Connect(function(input)
+	if dragging2 and input.UserInputType == Enum.UserInputType.MouseMovement then
+		local delta = input.Position - dragStart2
+		frame.Position = UDim2.new(startPos2.X.Scale, startPos2.X.Offset + delta.X, startPos2.Y.Scale, startPos2.Y.Offset + delta.Y)
+	end
+end)
+
+-- OPEN GUI
+open.MouseButton1Click:Connect(function()
+	frame.Visible = not frame.Visible
+end)
+
+-- FLY
+local flying = false
+fly.MouseButton1Click:Connect(function()
+	local char = player.Character
+	if not char then return end
+	local hrp = char:FindFirstChild("HumanoidRootPart")
+
+	if flying then
+		flying = false
+		if hrp:FindFirstChild("FlyForce") then
+			hrp.FlyForce:Destroy()
+		end
+	else
+		flying = true
+		local bv = Instance.new("BodyVelocity", hrp)
+		bv.Name = "FlyForce"
+		bv.MaxForce = Vector3.new(9e9,9e9,9e9)
+
+		while flying and bv.Parent do
+			bv.Velocity = workspace.CurrentCamera.CFrame.LookVector * 80
+			task.wait()
+		end
+	end
+end)
+
+-- INVISIBLE
+local invisible = false
+invis.MouseButton1Click:Connect(function()
+	local char = player.Character
+	if not char then return end
+
+	invisible = not invisible
+
+	for _,v in pairs(char:GetDescendants()) do
+		if v:IsA("BasePart") then
+			if invisible then
+				v.Transparency = 1
+			else
+				v.Transparency = 0
+			end
+		end
+	end
+end)
